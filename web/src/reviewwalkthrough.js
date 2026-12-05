@@ -5,7 +5,7 @@ import { refreshPRMeta } from './pr.js';
 
 let walkthroughData = null;
 let activeLens = 'guided'; // 'guided' | 'risk' | 'files'
-let diffMode = (typeof localStorage !== 'undefined' && localStorage.getItem('px0-rv-diff-mode')) || 'unified';
+let rvDiffMode = (typeof localStorage !== 'undefined' && localStorage.getItem('px0-rv-diff-mode')) || 'unified';
 let activeView = 'overview'; // 'overview' | 'chapter:<id>' | 'file:<path>' | 'housekeeping'
 let reviewedFiles = new Set();
 let expandedReviewed = new Set();
@@ -371,7 +371,7 @@ export function initReviewWalkthrough() {
   });
 
   $$('.rv-diff-btn').forEach(btn => {
-    btn.onclick = () => setDiffMode(btn.dataset.diffMode || 'unified');
+    btn.onclick = () => setRvDiffMode(btn.dataset.diffMode || 'unified');
   });
 
   const narrowNav = $('#rv-narrow-nav');
@@ -402,17 +402,17 @@ function setLens(lens) {
   renderCanvas();
 }
 
-function setDiffMode(mode) {
-  diffMode = mode === 'split' ? 'split' : 'unified';
+function setRvDiffMode(mode) {
+  rvDiffMode = mode === 'split' ? 'split' : 'unified';
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem('px0-rv-diff-mode', diffMode);
+    localStorage.setItem('px0-rv-diff-mode', rvDiffMode);
   }
   syncDiffModeButtons();
   renderCanvas();
 }
 
 function syncDiffModeButtons() {
-  $$('.rv-diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diffMode === diffMode));
+  $$('.rv-diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diffMode === rvDiffMode));
 }
 
 export async function loadReviewWalkthrough(showFeedback = false) {
@@ -1635,7 +1635,7 @@ function renderFileCardHtml(file, idx) {
     </div>
   ` : '';
 
-  const diffHtml = diffMode === 'split'
+  const diffHtml = rvDiffMode === 'split'
     ? renderSplitDiffHtml(file.path, file.hunks || [], isPR)
     : renderUnifiedDiffHtml(file.path, file.hunks || [], isPR);
 
@@ -1947,7 +1947,7 @@ function wireKeyboardShortcuts() {
       }
     } else if (e.key === 'v') {
       e.preventDefault();
-      setDiffMode(diffMode === 'split' ? 'unified' : 'split');
+      setRvDiffMode(rvDiffMode === 'split' ? 'unified' : 'split');
     } else if (e.key === 'g') {
       e.preventDefault();
       setLens('guided');
